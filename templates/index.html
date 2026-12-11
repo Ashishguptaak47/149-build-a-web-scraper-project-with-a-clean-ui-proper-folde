@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Scraper Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
+    <header class="bg-slate-800 border-b border-slate-700 py-4 px-6 mb-8">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <svg class="w-8 h-8 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+                </svg>
+                <h1 class="text-xl font-bold text-white tracking-wide">Web Scraper Studio</h1>
+            </div>
+            <span class="text-xs bg-indigo-500/10 text-indigo-400 font-semibold border border-indigo-500/20 px-3 py-1 rounded-full">v1.0.0</span>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-6 flex-grow w-full mb-12">
+        <!-- Search Form -->
+        <section class="bg-slate-800 border border-slate-700 rounded-xl p-6 shadow-xl mb-8">
+            <form action="/scrape" method="POST" class="flex flex-col sm:flex-row gap-4">
+                <input type="text" name="url" placeholder="https://example.com" value="{{ url or '' }}" required
+                       class="flex-grow px-4 py-3 bg-slate-900 border border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-100 placeholder-slate-500">
+                <button type="submit" class="px-6 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-medium rounded-lg transition duration-200 flex items-center justify-center space-x-2 shadow-lg shadow-indigo-600/30">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                    </svg>
+                    <span>Scrape Page</span>
+                </button>
+            </form>
+        </section>
+
+        {% if error %}
+        <div class="bg-red-500/10 border border-red-500/30 text-red-400 p-4 rounded-xl mb-8 flex items-center space-x-3">
+            <svg class="w-6 h-6 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <div><strong>Error:</strong> {{ error }}</div>
+        </div>
+        {% endif %}
+
+        {% if result %}
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl">
+                <p class="text-xs text-slate-400 uppercase font-semibold">Status Code</p>
+                <p class="text-2xl font-bold text-emerald-400 mt-1">{{ result.status_code }}</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl">
+                <p class="text-xs text-slate-400 uppercase font-semibold">Links Found</p>
+                <p class="text-2xl font-bold text-indigo-400 mt-1">{{ result.links_count }}</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl">
+                <p class="text-xs text-slate-400 uppercase font-semibold">Images Found</p>
+                <p class="text-2xl font-bold text-sky-400 mt-1">{{ result.images_count }}</p>
+            </div>
+            <div class="bg-slate-800 border border-slate-700 p-4 rounded-xl">
+                <p class="text-xs text-slate-400 uppercase font-semibold">Tables Scraped</p>
+                <p class="text-2xl font-bold text-amber-400 mt-1">{{ result.tables_count }}</p>
+            </div>
+        </div>
+
+        <!-- General Info -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-8 space-y-4">
+            <div>
+                <h3 class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Page Title</h3>
+                <p class="text-lg font-medium text-slate-100 mt-1">{{ result.title }}</p>
+            </div>
+            <hr class="border-slate-700">
+            <div>
+                <h3 class="text-xs text-slate-400 uppercase font-semibold tracking-wider">Meta Description</h3>
+                <p class="text-sm text-slate-300 mt-1">{{ result.meta_description }}</p>
+            </div>
+        </div>
+
+        <!-- Export Actions -->
+        <div class="flex flex-wrap gap-4 mb-8">
+            <form action="/export/csv" method="POST">
+                <input type="hidden" name="url" value="{{ url }}">
+                <input type="hidden" name="data_type" value="links">
+                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-sm text-slate-200 transition flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Export Links (CSV)</span>
+                </button>
+            </form>
+            <form action="/export/csv" method="POST">
+                <input type="hidden" name="url" value="{{ url }}">
+                <input type="hidden" name="data_type" value="images">
+                <button type="submit" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg text-sm text-slate-200 transition flex items-center space-x-2">
+                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Export Images (CSV)</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Links Section -->
+        <div class="bg-slate-800 border border-slate-700 rounded-xl p-6 mb-8">
+            <h2 class="text-lg font-bold text-white mb-4">Extracted Links (Sample)</h2>
+            <div class="overflow-x-auto max-h-80">
+                <table class="w-full text-left text-xs text-slate-300">
+                    <thead class="bg-slate-900 uppercase text-slate-400 font-semibold sticky top-0">
+                        <tr>
+                            <th class="p-3">Anchor Text</th>
+                            <th class="p-3">URL</th>
+                            <th class="p-3">Type</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/50">
+                        {% for link in result.links %}
+                        <tr class="hover:bg-slate-750">
+                            <td class="p-3 font-medium text-slate-200">{{ link.text }}</td>
+                            <td class="p-3 text-indigo-400 truncate max-w-xs"><a href="{{ link.url }}" target="_blank" class="hover:underline">{{ link.url }}</a></td>
+                            <td class="p-3">
+                                {% if link.is_internal %}
+                                <span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Internal</span>
+                                {% else %}
+                                <span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20">External</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+        <p>Web Scraper Studio &bull; Modern Python Web Scraper Application</p>
+    </footer>
+</body>
+</html>
